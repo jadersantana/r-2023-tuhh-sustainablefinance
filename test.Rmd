@@ -1,0 +1,101 @@
+---
+title: "mt-20230904"
+output: html_document
+date: "2023-08-29"
+---
+
+```{r}
+library(tidyverse)
+library(academictwitteR)
+library(httr)
+library(jsonlite)
+library(rjson)
+library(foreach)
+library(doParallel)
+library(future)
+library(parallel)
+library(furrr)
+library(treemap)
+```
+
+```{r}
+t= Sys.time()
+#load("tweets_1.Rda")
+load("users_distinct.Rda")
+tx= Sys.time() - t
+tx
+```
+
+```{r}
+#### (1) Pick a small number of Twitter accounts ('seeds') which should be actors with a high relevance and visibility in the field of interest. (Benabdelkrim et al, 2020)
+
+#Referring to the users_distinct database, it can be understood users_distinct$tweet_count_n as an important item. Sum of all tweet_count_n = 18,47M. Same as the sum of all tweet databases from 1-6.
+
+c1 <- sum(users_distinct$tweet_count_n) #sum of Tweets in all 6 tables
+format(c1, big.mark = " ")
+c2 <- sum(users_distinct$tweet_count) #sum of Tweets these users have ever generated
+format(c2, big.mark = " ")
+##(1.1)The selection og seeds should be made by a group of experts of the field of interest: Participants or observers of the field with a sufficiently broad outlook that they can arrive at a consensus on a group of core participants.(Benabdelkrim et al, 2020)
+#To fulfill this step we select a few indicators that would reduce our sample of 463k users 
+
+users_distinct_1.1 <- users_distinct |>
+  filter(tweet_count_n > 1000) |> #reducing from 463k to 516 users
+  filter(followers_count > 1000) #reducing from 516 to 388 users
+
+##(1.2)The seeds should be at least moderately active on Twitter, or enjoy some notoriety so that other Twitter users would actually include them in lists they create (from experience, a rough estimate would be that a seed should belong to at least a few dozens of lists). (Benabdelkrim et al, 2020)
+#From the current 388 seeds, we additionally filter out users with less than 50 lists
+
+users_distinct_1.2 <- users_distinct_1.1 |>
+  filter(listed_count > 50) #reducing from 388 to 346 users
+
+##(1.3) The seeds should be 'spread apart', meaning that they should not be too similar in their identities so that each of them relates to different kinds of actors expected to populate the field. This helps to capture the field in its diversity. (Benabdelkrim et al, 2020)
+#For this step, we do not apply for the moment, since no KPI are linked to its diversity.
+
+users_distinct_1.3 <- users_distinct_1.2
+
+##(1.4) The seeds should be specific to the field of interest to the largest extent possible. Since they condition the discovery of the rest of the field through their similarities with other Twitter accounts...(Benabdelkrim et al, 2020)
+#In this step we apply an extra step of using tweet_ratio, filtering out all users with ratio smaller than 40%
+
+users_distinct_1.4 <- users_distinct_1.3 |>
+  filter(tweet_ratio > 0.4) #reducing from 346 to 14 users
+
+#The 14 users identified in users_distinct_1.4 are considered the seeds  
+
+as.tibble(users_distinct_1.4)
+
+c1_1.4 <- sum(users_distinct_1.4$tweet_count_n) #sum of Tweets in the Sample for all 14 users
+format(c1_1.4, big.mark = " ")
+```
+
+```{r}
+
+treemap(users_distinct_1.4, #Your data frame object
+        index=c("username"),  #A list of your categorical variables
+        vSize = "tweet_count_n",  #This is your quantitative variable
+        type="index", #Type sets the organization and color scheme of your treemap
+        palette = "Reds",  #Select your color palette from the RColorBrewer presets or make your own.
+        title="Twitter Dataset Users: Treemap of the Representative of Tweets of all 14 Users", #Customize your title
+        fontsize.title = 14 #Change the font size of the title
+        )
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
