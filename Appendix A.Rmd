@@ -1,0 +1,200 @@
+---
+output: 
+  word_document : 
+    reference_docx: "template_appendix.docx"
+---
+
+## Appendix A - Reduction of the original datasets in R
+
+```{r Knit Timer Start Appendix A, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit has started generation on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
+```
+
+1 - Load Libraries
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+```
+
+2 - Load Databases -\> Select important Data -\> Generate new Database
+
+```{r Generate new tweets reduced file, eval=FALSE, message=FALSE, warning=FALSE}
+load("tweets_1.Rda")
+tweets_1_reduced <- tweets_1 |>
+  select(tweet_id
+         ,user_username
+ #        ,text
+         ,conversation_id
+         ,author_id
+         ,created_at
+         ,in_reply_to_user_id
+         ,user_pinned_tweet_id
+         ,mentions_username
+         ,mentions_user_id
+         ,sourcetweet_type
+         ,sourcetweet_id
+         ,sourcetweet_text
+#         ,sourcetweet_author_id
+         ,is_retweet
+         ,is_quote
+         ,is_reply)
+rm(tweets_1)
+save(tweets_1_reduced, file="tweets_1_red.Rda")
+rm(tweets_1_reduced)
+
+load("tweets_2.Rda")
+tweets_2_reduced <- tweets_2 |>
+   select(tweet_id
+         ,user_username
+ #        ,text
+         ,conversation_id
+         ,author_id
+         ,created_at
+         ,in_reply_to_user_id
+         ,user_pinned_tweet_id
+         ,mentions_username
+         ,mentions_user_id
+         ,sourcetweet_type
+         ,sourcetweet_id
+         ,sourcetweet_text
+#         ,sourcetweet_author_id
+         ,is_retweet
+         ,is_quote
+         ,is_reply)
+rm(tweets_2)
+save(tweets_2_reduced, file="tweets_2_red.Rda")
+rm(tweets_2_reduced)
+
+load("tweets_3.Rda")
+tweets_3_reduced <- tweets_3 |>
+   select(tweet_id
+         ,user_username
+ #        ,text
+         ,conversation_id
+         ,author_id
+         ,created_at
+         ,in_reply_to_user_id
+         ,user_pinned_tweet_id
+         ,mentions_username
+         ,mentions_user_id
+         ,sourcetweet_type
+         ,sourcetweet_id
+         ,sourcetweet_text
+#         ,sourcetweet_author_id
+         ,is_retweet
+         ,is_quote
+         ,is_reply)
+rm(tweets_3)
+save(tweets_3_reduced, file="tweets_3_red.Rda")
+rm(tweets_3_reduced)
+
+load("tweets_4.Rda")
+tweets_4_reduced <- tweets_4 |>
+    select(tweet_id
+         ,user_username
+ #        ,text
+         ,conversation_id
+         ,author_id
+         ,created_at
+         ,in_reply_to_user_id
+         ,user_pinned_tweet_id
+         ,mentions_username
+         ,mentions_user_id
+         ,sourcetweet_type
+         ,sourcetweet_id
+         ,sourcetweet_text
+#         ,sourcetweet_author_id
+         ,is_retweet
+         ,is_quote
+         ,is_reply)
+rm(tweets_4)
+save(tweets_4_reduced, file="tweets_4_red.Rda")
+rm(tweets_4_reduced)
+
+
+load("tweets_5.Rda")
+tweets_5_reduced <- tweets_5 |>
+   select(tweet_id
+         ,user_username
+ #        ,text
+         ,conversation_id
+         ,author_id
+         ,created_at
+         ,in_reply_to_user_id
+         ,user_pinned_tweet_id
+         ,mentions_username
+         ,mentions_user_id
+         ,sourcetweet_type
+         ,sourcetweet_id
+         ,sourcetweet_text
+#         ,sourcetweet_author_id
+         ,is_retweet
+         ,is_quote
+         ,is_reply)
+rm(tweets_5)
+save(tweets_5_reduced, file="tweets_5_red.Rda")
+rm(tweets_5_reduced)
+
+
+load("tweets_6.Rda")
+tweets_6_reduced <- tweets_6 |>
+    select(tweet_id
+         ,user_username
+ #        ,text
+         ,conversation_id
+         ,author_id
+         ,created_at
+         ,in_reply_to_user_id
+         ,user_pinned_tweet_id
+         ,mentions_username
+         ,mentions_user_id
+         ,sourcetweet_type
+         ,sourcetweet_id
+         ,sourcetweet_text
+#         ,sourcetweet_author_id
+         ,is_retweet
+         ,is_quote
+         ,is_reply)
+rm(tweets_6)
+save(tweets_6_reduced, file="tweets_6_red.Rda")
+rm(tweets_6_reduced)
+
+load("tweets_1_red.Rda")
+load("tweets_2_red.Rda")
+load("tweets_3_red.Rda")
+load("tweets_4_red.Rda")
+load("tweets_5_red.Rda")
+load("tweets_6_red.Rda")
+
+tweets_reduced <- bind_rows(tweets_1_reduced,tweets_2_reduced,tweets_3_reduced,tweets_4_reduced,tweets_5_reduced,tweets_6_reduced) |> 
+  distinct(tweet_id, .keep_all = TRUE) |> arrange(created_at)
+
+tweets_reduced <- tweets_reduced |>
+    distinct(tweet_id, .keep_all = TRUE) |> arrange(created_at)
+
+save(tweets_reduced, file="tweets_reduced.Rda")
+rm(tweets_reduced)
+rm(tweets_1_reduced)
+rm(tweets_2_reduced)
+rm(tweets_3_reduced)
+rm(tweets_4_reduced)
+rm(tweets_5_reduced)
+rm(tweets_6_reduced)
+
+load("tweets_reduced.Rda")
+
+users_reduced <- tweets_reduced |>
+  select(user_username, author_id) |>
+  distinct(author_id, .keep_all = TRUE) |>
+  rename(username = user_username)
+
+save(users_reduced, file="users_reduced.Rda")
+rm(users_reduced)
+rm(tweets_reduced)
+```
+
+End of Knit Process
+
+```{r End of Knit Process Appendix A, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit finished execution on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
+```
