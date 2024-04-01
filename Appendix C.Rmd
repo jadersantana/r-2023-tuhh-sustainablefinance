@@ -1,0 +1,274 @@
+---
+output: 
+  word_document : 
+    reference_docx: "template_appendix.docx"
+    fig_width: 5
+    fig_height: 3
+---
+
+## Appendix C - Calculation and Visualisation of Edges HASHTAGS
+
+```{r Knit Timer Start Appendix C, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit has started generation on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
+```
+
+#### 1 - Load Libraries
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(igraph)
+library(beepr)
+```
+
+#### 2 - Create Reduced Databases
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+load("tweets_1.Rda")
+tweets_1_hashtags <- tweets_1 |>
+  select(user_username, hashtags)
+rm(tweets_1)
+save(tweets_1_hashtags, file="tweets_1_hashtags.Rda")
+rm(tweets_1_hashtags)
+
+load("tweets_2.Rda")
+tweets_2_hashtags <- tweets_2 |>
+  select(user_username, hashtags)
+rm(tweets_2)
+save(tweets_2_hashtags, file="tweets_2_hashtags.Rda")
+rm(tweets_2_hashtags)
+
+load("tweets_3.Rda")
+tweets_3_hashtags <- tweets_3 |>
+  select(user_username, hashtags)
+rm(tweets_3)
+save(tweets_3_hashtags, file="tweets_3_hashtags.Rda")
+rm(tweets_3_hashtags)
+
+load("tweets_4.Rda")
+tweets_4_hashtags <- tweets_4 |>
+  select(user_username, hashtags)
+rm(tweets_4)
+save(tweets_4_hashtags, file="tweets_4_hashtags.Rda")
+rm(tweets_4_hashtags)
+
+load("tweets_5.Rda")
+tweets_5_hashtags <- tweets_5 |>
+  select(user_username, hashtags)
+rm(tweets_5)
+save(tweets_5_hashtags, file="tweets_5_hashtags.Rda")
+rm(tweets_5_hashtags)
+
+load("tweets_6.Rda")
+tweets_6_hashtags <- tweets_6 |>
+  select(user_username, hashtags)
+rm(tweets_6)
+save(tweets_6_hashtags, file="tweets_6_hashtags.Rda")
+rm(tweets_6_hashtags)
+
+load("tweets_1_hashtags.Rda")
+load("tweets_2_hashtags.Rda")
+load("tweets_3_hashtags.Rda")
+load("tweets_4_hashtags.Rda")
+load("tweets_5_hashtags.Rda")
+load("tweets_6_hashtags.Rda")
+
+tweets_hashtags <- bind_rows(tweets_1_hashtags,tweets_2_hashtags,tweets_3_hashtags,tweets_4_hashtags,tweets_5_hashtags,tweets_6_hashtags)
+    
+save(tweets_hashtags, file="tweets_hashtags.Rda")
+rm(tweets_hashtags, tweets_1_hashtags, tweets_2_hashtags, tweets_3_hashtags, tweets_4_hashtags, tweets_5_hashtags, tweets_6_hashtags)
+```
+
+#### 3 -- Create EDGE List
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+load("tweets_hashtags.Rda")
+
+edges_hashtags_df <- tweets_hashtags |>
+  filter(!hashtags=="NULL")|>
+  unnest(hashtags)|>
+  filter(!user_username == hashtags)|>
+  mutate(hashtags = paste0("#",hashtags))|>
+  mutate(weights_bind =cbind(user_username, hashtags))|>
+  group_by(weights_bind)|>
+  mutate(weight =n())|>
+  ungroup()|>
+  select(user_username, hashtags, weight)|>
+  distinct()|>
+  rename(from=user_username, to=hashtags)|>
+  group_by(to)|>
+  mutate(sum_weight =sum(weight))|>
+  arrange(desc(weight))|>
+  arrange(desc(sum_weight))|>
+  mutate(edge_class = "hashtags")
+
+save(edges_hashtags_df, file="edges_hashtags_df.Rda")
+rm(edges_hashtags_df, tweets_hashtags)
+```
+
+#### 4 - Load of EDGE List (execution time: 2 minutes)
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+load("edges_hashtags_df.Rda")
+```
+
+#### 5 - Plot Top 10 users weight \< 0
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+    t0 <- Sys.time()
+
+a = 10000
+b = 100
+
+edges_hashtags_df_filtered <- edges_hashtags_df|>
+  filter(!sum_weight<a)|>
+  filter(!weight<b)
+
+x = 1
+y = 1
+
+
+while(x <= y){
+
+x = 1
+    
+tox = as.data.frame(unique(edges_hashtags_df_filtered$to))[x, ]  
+  
+edges_hashtags_dftop <- edges_hashtags_df_filtered |>
+  filter(to == tox)
+print(as_tibble(edges_hashtags_dftop))
+
+#tiff("Plot_Hashtags.tiff", width = 4, height = 4, units = 'in', res = 5000)
+
+tiff(paste0("Plot_Hash", Sys.Date(), "_sum_weight_",a,"_weight_",b,".tiff"), width = 4, height = 4, units = 'in', res = 2500)
+
+#vertexsize <- append(edges_in_reply_to_userdftop$weight, edges_in_reply_to_userdftop$sum_weight[1] )
+vertexsize <- append(edges_hashtags_dftop$weight, sum(edges_hashtags_dftop$weight)^(1/2) )
+
+    set.seed(3952)
+    layout1 <- layout_with_kk(Hashtags_from_user)
+
+Hashtags_from_user <- graph.data.frame(edges_hashtags_dftop, directed=TRUE)
+plot(Hashtags_from_user, vertex.label.cex=0.05, vertex.size=vertexsize^(1/4), edge.width=edges_hashtags_dftop$weight^(1/1000), edge.arrow.size=edges_hashtags_dftop$weight^(1/10000)/100, edge.color="black", arrow.color="red")
+
+title(
+  paste("HASHTAGS from USER:     ",tox), 
+  paste(nrow(edges_hashtags_dftop), " (Edges) of ", nrow(edges_hashtags_df_filtered)," (Filtered(a&b))","without weight <", b, " and sum_weight <", a,"total=",nrow(edges_hashtags_df))
+  )
+
+x = x+1
+}
+
+    print(Sys.time() - t0)
+```
+
+#### 12 - Plot Top 10 users weight \< 0
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+    t0 <- Sys.time()
+
+a = 0
+b = 0
+
+edges_hashtags_df_filtered <- edges_hashtags_df|>
+  filter(!sum_weight<a)|>
+  filter(!weight<b)
+
+
+
+x1 = 4000
+tox = as.data.frame(unique(edges_hashtags_df_filtered$to))[x1, ]
+x1 = x1+1
+x2 = x1+5
+
+while(x1 <= x2){
+  tox <- append(tox, as.data.frame(unique(edges_hashtags_df_filtered$to))[x1, ])
+  x1 = x1+1
+}
+
+edges_hashtags_dftop <- edges_hashtags_df_filtered |>
+  filter(to %in% tox)
+print(as_tibble(edges_hashtags_dftop))
+
+tiff("Plot_Hashtags.tiff", width = 4, height = 4, units = 'in', res = 5000)
+
+#vertexsize <- append(edges_in_reply_to_userdftop$weight, edges_in_reply_to_userdftop$sum_weight[1] )
+#vertexsize <- append(edges_hashtags_dftop$weight, sum(edges_hashtags_dftop$weight) )
+vertexsize <- 1
+
+Hashtags_from_user <- graph.data.frame(edges_hashtags_dftop, directed=TRUE)
+plot(Hashtags_from_user, vertex.label.cex=0.05, vertex.size=1, edge.width=0.1, edge.arrow.size=0.1)
+
+title(
+  paste("HASHTAGS from USER:     ",tox), 
+  paste(nrow(edges_hashtags_dftop), " (Edges) of ", nrow(edges_hashtags_df_filtered)," (Filtered(a&b))","without weight <", b, " and sum_weight <", a,"total=",nrow(edges_hashtags_df))
+  )
+
+
+    print(Sys.time() - t0)
+```
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+edges_hashtags_df_rank_hash <-  edges_hashtags_df |>
+  select(to, sum_weight)|>
+  distinct(to, .keep_all = TRUE)|>
+  filter(!sum_weight<100)
+```
+
+#### 12 - New Hashtags
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+a = 1000 #50
+b = 200 #10
+
+edges_hashtags_filtered <- edges_hashtags_df|>
+  filter(!sum_weight<a)|>
+  filter(!weight<b)
+
+edges_hashtags_filtered_orange <- edges_hashtags_df|>
+  filter(!sum_weight<3*a)|>
+  filter(!weight<b)
+
+Hashtags_from_user <- graph.data.frame(edges_hashtags_filtered, directed=TRUE)
+
+        tiff(paste0("Plot_Hashtags_from_user", format(Sys.time(), "%Y-%m-%d-%H-%M-%S"), "_sum_weight_",a,"_weight_",b,".tiff"), width = 4, height = 4, units = 'in', res = 2000)
+
+        #V(Hashtags_from_user)$color <- ifelse(V(Hashtags_from_user)$name %in% unique(edges_hashtags_filtered_orange$to), "orange", "lightblue")
+        
+       V(Hashtags_from_user)$color <- case_when(
+        V(Hashtags_from_user)$name %in% unique(edges_hashtags_filtered_orange$to) ~ "yellow",
+        V(Hashtags_from_user)$name %in% unique(edges_hashtags_filtered$from) ~ "lightblue",
+        V(Hashtags_from_user)$name %in% unique(edges_hashtags_filtered$to) ~ "grey",
+        )
+        
+        V(Hashtags_from_user)$size <- ifelse(V(Hashtags_from_user)$name %in% unique(edges_hashtags_filtered$to), 2, 1)
+                
+    plot(Hashtags_from_user, 
+         vertex.label.cex=0.03, 
+         vertex.frame.color=NA,
+         edge.label=edges_hashtags_filtered$weight,
+         edge.label.cex=0.03,
+         edge.label.color="red",
+         edge.width=0.001,
+         edge.arrow.size=0.001,
+         edge.arrow.color="gray95",
+         axes = TRUE,
+         #xlim = c(-0.7,0.3),
+         #ylim = c(-0.5,0.5)
+         )
+     title(paste(nrow(edges_hashtags_filtered)," of ",nrow(edges_hashtags_df)," Edges with with singular weight < ", b, " and sum_weight x <", a), cex.main=0.5)
+
+```
+
+#### 11 - Creation of Table of Top Users
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+as.tibble(unique(edges_hashtags_filtered_orange$to))
+
+sum(edges_hashtags_filtered$weight)
+```
+
+End of Knit Process
+
+```{r End of Knit Process Appendix C, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit finished execution on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))}
+```
