@@ -1,0 +1,221 @@
+---
+output: 
+  word_document : 
+    reference_docx: "template_appendix.docx"
+    fig_width: 5
+    fig_height: 3
+---
+
+## Appendix B - Calculation and Visualisation of Edges IN_REPLY_TO
+
+```{r Knit Timer Start Appendix B, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit has started generation on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
+```
+
+#### B1.1 - Load Libraries
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(igraph)
+library(beepr)
+```
+
+#### B1.2 -- Create EDGE List / Load EDGE LIST
+
+With the new baseline tweets dataframe, reducing to unique tweet_id, our objective is to identify a DIRECTIONAL, ONE MODE and WEIGHTED edge list.
+
+```{r EDGE LIST creation, eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+if(!file.exists("edges_in_reply_to_user_df.Rda")){
+  load("tweets_reduced")
+  load("users_reduced.Rda")
+  
+  edges_in_reply_to_userdf <- tweets_reduced |>
+    select(user_username, author_id,in_reply_to_user_id)|> 
+    filter(!is.na(in_reply_to_user_id)) |>
+    filter(!author_id == in_reply_to_user_id)|>
+    mutate(weights_bind = cbind(author_id, in_reply_to_user_id))|>
+    group_by(weights_bind)|>
+    mutate(weight = n())|>
+    ungroup()|>
+    select(user_username, author_id,in_reply_to_user_id, weight) |>
+    distinct()|>
+    merge(users_reduced, by.x="in_reply_to_user_id", by.y="id")|>
+    rename(from = user_username, to = username)|>
+    select(from,to,weight)|>
+    group_by(to)|>
+    mutate(sum_weight=sum(weight))|>
+    arrange(desc(sum_weight))
+
+  save(edges_in_reply_to_user_df, file="edges_in_reply_to_user_df.Rda")
+  rm(tweets_reduced, users_reduced, edges_in_reply_to_userdf)
+}
+load("edges_in_reply_to_user_df.Rda")
+```
+
+#### B2 - Plot Examples
+
+##### B2.1 - Data Frame Creation
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+who_uni_df <- as.tibble(data.frame(
+  from=c("Santana", "Santana","Santana","Santana",
+         "Ihl","Ihl","Ihl","Ihl","Ihl","Ihl","Ihl",
+         "Lüthje","Lüthje","Lüthje","Lüthje","Lüthje","Lüthje","Lüthje"),
+  to=c("@UFPR","@UniversityHannover","@NIT","@FAE",
+       "@TUK","@UBC","@TUB","@TUM","@AachenUniversity","@TUHH","@NIT",
+       "@UniversityKiel", "@UniversityMunich", "@MIT", "@UniversityMarburg", "@UniversityBern", "@TUHH","@NIT")))
+```
+
+##### B2.2- Igraph Plotting
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+df_graph <- graph_from_data_frame(who_uni_df)
+plot(df_graph)
+```
+
+##### B2.3 - Igraph Plotting Large Edge List
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+df_graph <- graph_from_data_frame(edges_in_reply_to_user_df)
+plot(df_graph, 
+     vertex.label.cex = 0.05, 
+     vertex.label=NA, 
+     vertex.size = 0.25, 
+     edge.width=0.1,
+     edge.arrow.size=0.1,
+     )
+```
+
+#### B3.1 - Reduced Network Chart 23k/563k (execution time: 1 minutes)
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+#a <- 9; b <- 2
+a <- 100; b <- 10
+
+df <- edges_in_reply_to_user_df|>
+  filter(sum_weight >= a, weight >=b)
+
+df_graph <- graph.data.frame(df, directed=TRUE)
+
+    plot(df_graph, vertex.label=NA, vertex.size=0.25, edge.width=0.5, edge.arrow.size=0.01)
+     title(paste0(nrow(df)," of ",nrow(edges_in_reply_to_user_df)," Edges (",round(sum(df$weight)/sum(edges_in_reply_to_user_df$weight)*100),"% tweets) with with singular weight < ", b, " and sum_weight <", a), cex.main=0.5)
+```
+
+#### B3.2 - General Chart with a Sample weight \< 100 with Nodes Names (execution time: 0,1 minutes)
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+a <- 100; b <- 10
+
+df <- edges_in_reply_to_user_df|>
+  filter(sum_weight >= a, weight >=b)|>
+  group_by(to)|>
+  mutate(count_nodes = n())
+
+df_orange <- df|>
+  filter(count_nodes >= 5)
+
+df_graph <- graph.data.frame(df, directed=TRUE)
+
+        #tiff(paste0("Plot_In_Reply", format(Sys.time(), "%Y-%m-%d-%H-%M-%S"), "_sum_weight_",a,"_weight_",b,".tiff"), width = 4, height = 4, units = 'in', res = 2000)
+
+        V(df_graph)$color <- ifelse(V(df_graph)$name %in% unique(df_orange$to), "orange", "lightblue")
+        V(df_graph)$size <- ifelse(V(df_graph)$name %in% unique(df$to), 4, 1)
+        V(df_graph)$label <- ifelse(V(df_graph)$name %in% unique(df_orange$to), V(df_graph)$name, "")
+                
+    plot(df_graph, 
+         vertex.label.cex=1, 
+         vertex.frame.color=NA,
+         edge.label=df$weight,
+         edge.label.cex=0.1,
+         edge.label.color="red",
+         edge.width=0.001,
+         edge.arrow.size=0.001,
+         axes = TRUE,
+         cex.axis=0.1,
+         xlim = c(-1,1),
+         ylim = c(-1,1),
+         )
+     title(paste(nrow(df)," of ",nrow(edges_in_reply_to_user_df)," Edges with with singular weight < ", b, " and sum_weight x <", a), cex.main=0.5)
+     
+```
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+s<- 1
+a_in_reply = 100
+b_in_reply = 10
+
+edges_in_reply_to_user_filtered <- edges_in_reply_to_user_df|>
+  filter(!(sum_weight<a_in_reply))|>
+  filter(!(weight<b_in_reply))|>
+  group_by(to)|>
+  mutate(count_nodes = n())
+
+perc_filtered <- round(sum(edges_in_reply_to_user_filtered$weight)/sum(edges_in_reply_to_user_df$weight)*100,1)
+
+rankto_in_reply <- edges_in_reply_to_user_filtered|>
+  filter(count_nodes >= 5)|>
+  distinct(to)|>
+  select(to)
+
+rankto <- rbind(rankto_in_reply)
+rankto <- as.vector(rankto$to)
+
+edges_in_reply_to_user_filtered <- edges_in_reply_to_user_filtered|>
+  arrange(weight)|>
+  arrange(sum_weight)
+
+in_reply_to_user_from_user <- graph.data.frame(edges_in_reply_to_user_filtered,directed=FALSE)
+
+tiff(paste0("Plot_in_reply_to_user_from_user", format(Sys.time(), "%Y-%m-%d-%H-%M-%S"), "_sum_weight_",a_in_reply,"_",a_in_reply,"_weight_",b_in_reply,"_",b_in_reply,"_", perc_filtered,"pp",".tiff"), width = 4, height = 4, units = 'in', res = 2000)
+        
+      V(in_reply_to_user_from_user)$color <-
+        ifelse(V(in_reply_to_user_from_user)$name %in% rankto,"orange",
+        ifelse(V(in_reply_to_user_from_user)$name %in% unique(edges_in_reply_to_user_df$to),"lightblue",
+        ifelse(V(in_reply_to_user_from_user)$name %in% unique(edges_in_reply_to_user_df$from),"lightblue",
+        ifelse(V(in_reply_to_user_from_user)$name %in% unique(edges_in_reply_to_user_df$to),"lightblue",
+        ifelse(V(in_reply_to_user_from_user)$name %in% unique(edges_in_reply_to_user_df$from),"lightblue", 
+               "purple")))))
+      
+      V(in_reply_to_user_from_user)$size <- ifelse(V(in_reply_to_user_from_user)$name %in% unique(edges_in_reply_to_user_filtered$to), 1*s^1.5, 0.25*s^1.5)
+      V(in_reply_to_user_from_user)$label <- ifelse(V(in_reply_to_user_from_user)$name %in% rankto, V(in_reply_to_user_from_user)$name, "")
+      
+      
+      V(in_reply_to_user_from_user)$label.degree <- rnorm(vcount(in_reply_to_user_from_user), sd=1.6)
+
+      V(in_reply_to_user_from_user)$label.dist <- abs(rnorm(vcount(in_reply_to_user_from_user), mean =0,sd=0.6))
+    
+      V(in_reply_to_user_from_user)$label.degree
+      E(in_reply_to_user_from_user)$color <- case_when(
+        E(in_reply_to_user_from_user)$weight > mean(edges_in_reply_to_user_filtered$weight) ~ "black",
+        between(E(in_reply_to_user_from_user)$weight, median(edges_in_reply_to_user_filtered$weight),mean(edges_in_reply_to_user_filtered$weight)) ~ "azure4",
+        between(E(in_reply_to_user_from_user)$weight, 0,median(edges_in_reply_to_user_filtered$weight)) ~ "azure3",
+        )
+      
+      
+      E(in_reply_to_user_from_user)$label.color <- E(in_reply_to_user_from_user)$color
+      
+    plot(in_reply_to_user_from_user,
+         vertex.label.cex=0.05*s^2, 
+         vertex.frame.color=NA,
+         edge.label=edges_in_reply_to_user_filtered$weight,
+         edge.label.cex=0.03,
+         edge.width=0.001,
+         edge.arrow.size=0.0001,
+         axes = TRUE,
+         xlim = c(-1.5,1.5),
+         #ylim = c(-0.5,0.5)
+         )
+
+     title(
+       paste0(
+         nrow(edges_in_reply_to_user_filtered)," (",perc_filtered,"%)"," of ",nrow(edges_in_reply_to_user_df)," Edges with with singular weight < ",b_in_reply," and sum_weight x <",a_in_reply),cex.main=0.3, cex.sub=0.2, cex.lab=0.2)
+
+     legend(x="bottomleft", rankto, cex=.25, ncol=1, title = "Top 10 In_reply_to_user", title.cex = 0.15, pch = 21,pt.lwd = 0.01, pt.bg = "orange")
+
+```
+
+End of Knit Process
+
+```{r End of Knit Process Appendix B, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit finished execution on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
+```
