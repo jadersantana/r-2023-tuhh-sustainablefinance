@@ -1,0 +1,367 @@
+---
+output: 
+  word_document : 
+    reference_docx: "template_appendix.docx"
+    fig_width: 5
+    fig_height: 3
+---
+
+## Appendix D - Calculation and Visualisation of Edges MENTIONS/HASHTAGS
+
+```{r Knit Timer Start Appendix C, eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
+cat( "This Knit has started generation on:" , format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z"))
+```
+
+#### 1 - Load Libraries
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(igraph)
+library(beepr)
+```
+
+#### 2 - Create/Load Reduced Databases
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+load("tweets_1.Rda")
+tweets_1_mentions_username <- tweets_1 |>
+  select(user_username, mentions_username)
+rm(tweets_1)
+save(tweets_1_mentions_username, file="tweets_1_mentions_username.Rda")
+rm(tweets_1_mentions_username)
+beep(5)
+
+load("tweets_2_red.Rda")
+tweets_2_mentions_username <- tweets_2_reduced |>
+  select(user_username, mentions_username)
+rm(tweets_2_reduced)
+save(tweets_2_mentions_username, file="tweets_2_mentions_username.Rda")
+rm(tweets_2_mentions_username)
+beep(5)
+
+load("tweets_3.Rda")
+tweets_3_mentions_username <- tweets_3 |>
+  select(user_username, mentions_username)
+rm(tweets_3)
+save(tweets_3_mentions_username, file="tweets_3_mentions_username.Rda")
+rm(tweets_3_mentions_username)
+beep(5)
+
+load("tweets_4.Rda")
+tweets_4_mentions_username <- tweets_4 |>
+  select(user_username, mentions_username)
+rm(tweets_4)
+save(tweets_4_mentions_username, file="tweets_4_mentions_username.Rda")
+rm(tweets_4_mentions_username)
+beep(5)
+
+load("tweets_5.Rda")
+tweets_5_mentions_username <- tweets_5 |>
+  select(user_username, mentions_username)
+rm(tweets_5)
+save(tweets_5_mentions_username, file="tweets_5_mentions_username.Rda")
+rm(tweets_5_mentions_username)
+beep(5)
+
+load("tweets_6_red.Rda")
+tweets_6_mentions_username <- tweets_6_reduced |>
+  select(user_username, mentions_username)
+rm(tweets_6_reduced)
+save(tweets_6_mentions_username, file="tweets_6_mentions_username.Rda")
+rm(tweets_6_mentions_username)
+beep(5)
+
+load("tweets_1_mentions_username.Rda")
+load("tweets_2_mentions_username.Rda")
+load("tweets_3_mentions_username.Rda")
+load("tweets_4_mentions_username.Rda")
+load("tweets_5_mentions_username.Rda")
+load("tweets_6_mentions_username.Rda")
+
+tweets_mentions_username <- bind_rows(tweets_1_mentions_username,tweets_2_mentions_username,tweets_3_mentions_username,tweets_4_mentions_username,tweets_5_mentions_username,tweets_6_mentions_username)
+    
+save(tweets_mentions_username, file="tweets_mentions_username.Rda")
+rm(tweets_mentions_username, tweets_1_mentions_username, tweets_2_mentions_username, tweets_3_mentions_username, tweets_4_mentions_username, tweets_5_mentions_username, tweets_6_mentions_username)
+
+load("tweets_mentions_username.Rda")
+
+edges_mentions_user_df <- tweets_mentions_username |>
+  select(user_username, mentions_username)|>
+  filter(!mentions_username=="NULL")|>
+  unnest(mentions_username)|>
+  filter(!user_username == mentions_username)|>
+  mutate(weights_bind =cbind(user_username, mentions_username))|>
+  group_by(weights_bind)|>
+  mutate(weight =n())|>
+  ungroup()|>
+  select(user_username, mentions_username, weight)|>
+  distinct()|>
+  rename(from=user_username, to=mentions_username)|>
+  group_by(to)|>
+  mutate(sum_weight =sum(weight))|>
+  arrange(desc(weight))|>
+  arrange(desc(sum_weight))|>
+  mutate(edge_class = "mentions")
+
+beep(5)
+save(edges_mentions_user_df, file="edges_mentions_user_df.Rda")
+
+```
+
+
+#### 3 - Plot Mentions_User
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+t0 <- Sys.time()
+
+a = 25#25 
+b = 5 #5
+
+edges_mentions_user_filtered <- edges_mentions_user_df|>
+  filter(!sum_weight<a)|>
+  filter(!weight<b)
+
+perc_filtered <- round(sum(edges_mentions_user_filtered$weight)/sum(edges_mentions_user_df$weight)*100,1)
+
+rankto <- head(unique(edges_mentions_user_filtered$to), n=20)
+
+edges_mentions_user_filtered <- edges_mentions_user_filtered|>
+  arrange(weight)|>
+  arrange(sum_weight)
+
+mentions_user_from_user <- graph.data.frame(edges_mentions_user_filtered,directed=FALSE)
+
+tiff(paste0("Plot_mentions_user_from_user", format(Sys.time(), "%Y-%m-%d-%H-%M-%S"), "_sum_weight_",a,"_weight_",b,"_", perc_filtered,"pp",".tiff"), width = 4, height = 4, units = 'in', res = 2000)
+        
+      V(mentions_user_from_user)$color <-
+        ifelse(V(mentions_user_from_user)$name %in% rankto,"orange",
+        ifelse(V(mentions_user_from_user)$name %in% unique(edges_mentions_user_filtered$to),"deepskyblue",
+        ifelse(V(mentions_user_from_user)$name %in% unique(edges_mentions_user_filtered$from),"deepskyblue", "purple")))
+      
+      V(mentions_user_from_user)$color <-ifelse(V(mentions_user_from_user)$name %in% rankto,"orange",V(mentions_user_from_user)$color)
+        
+      V(mentions_user_from_user)$size <- ifelse(V(mentions_user_from_user)$name %in% unique(edges_mentions_user_filtered$to), 0.25, 0.125)
+      V(mentions_user_from_user)$label <- ifelse(V(mentions_user_from_user)$name %in% rankto, V(mentions_user_from_user)$name, "")
+      
+          V(mentions_user_from_user)$label.degree <- rnorm(vcount(mentions_user_from_user), sd=1.6)
+
+      V(mentions_user_from_user)$label.dist <- abs(rnorm(vcount(mentions_user_from_user), mean =0,sd=0.5))
+      
+      E(mentions_user_from_user)$color <- case_when(
+        E(mentions_user_from_user)$weight > mean(edges_mentions_user_filtered$weight) ~ "azure3",
+        between(E(mentions_user_from_user)$weight, median(edges_mentions_user_filtered$weight),mean(edges_mentions_user_filtered$weight)) ~ "azure2",
+        between(E(mentions_user_from_user)$weight, b,median(edges_mentions_user_filtered$weight)) ~ "azure1",
+        )
+      
+      E(mentions_user_from_user)$label.color <- E(mentions_user_from_user)$color
+      
+    plot(mentions_user_from_user,
+         #vertex.label = NA,
+         vertex.label.cex=0.20, 
+         vertex.frame.color=NA,
+         edge.label=edges_mentions_user_filtered$weight,
+         edge.label.cex=0.03,
+         #edge.label.color="grey",
+         edge.width=0.001,
+         edge.arrow.size=0.0001,
+         #edge.arrow.color="gray95",
+         axes = TRUE,
+         xlim = c(-0.5,0.5),
+         ylim = c(-0.5,0.5)
+         )
+
+     title(
+       paste0(
+         nrow(edges_mentions_user_filtered)," (",perc_filtered,"%)"," of ",nrow(edges_mentions_user_df)," Edges with with singular weight < ",b," and sum_weight x <",a),cex.main=0.4, cex.sub=0.2)
+
+     legend(x="bottomleft", rankto, cex=.15, ncol=1, title = "Top Mentions", title.cex = 0.15, pch = 21,pt.lwd = 0.01, pt.bg = "orange")
+     
+beep(5)
+```
+
+#### 4 - Load of HASHTAGS EDGE List (execution time: 2 minutes)
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+load("edges_hashtags_df.Rda")
+```
+
+#### 5 - Plot Hashtags
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+t0 <- Sys.time()
+
+a = 50 
+b = 10 
+
+edges_hashtags_filtered <- edges_hashtags_df|>
+  filter(!sum_weight<a)|>
+  filter(!weight<b)
+
+perc_filtered <- round(sum(edges_hashtags_filtered$weight)/sum(edges_hashtags_df$weight)*100,1)
+
+rankto <- head(unique(edges_hashtags_filtered$to), n=20)
+
+edges_hashtags_filtered <- edges_hashtags_filtered|>
+  arrange(weight)|>
+  arrange(sum_weight)
+
+hashtags_from_user <- graph.data.frame(edges_hashtags_filtered,directed=FALSE)
+```
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+tiff(paste0("Plot_hashtags_from_user", format(Sys.time(), "%Y-%m-%d-%H-%M-%S"), "_sum_weight_",a,"_weight_",b,"_", perc_filtered,"pp",".tiff"), width = 4, height = 4, units = 'in', res = 2000)
+        
+      V(hashtags_from_user)$color <-
+        ifelse(V(hashtags_from_user)$name %in% rankto,"orange",
+        ifelse(V(hashtags_from_user)$name %in% unique(edges_hashtags_filtered$to),"yellow",
+        ifelse(V(hashtags_from_user)$name %in% unique(edges_hashtags_filtered$from),"deepskyblue", "purple")))
+
+      V(hashtags_from_user)$size <- ifelse(V(hashtags_from_user)$name %in% unique(edges_hashtags_filtered$to), 0.25, 0.125)
+      V(hashtags_from_user)$label <- ifelse(V(hashtags_from_user)$name %in% rankto, V(hashtags_from_user)$name, "")
+
+                V(hashtags_from_user)$label.degree <- rnorm(vcount(hashtags_from_user), sd=1.6)
+
+      V(hashtags_from_user)$label.dist <- abs(rnorm(vcount(hashtags_from_user), mean =0,sd=0.4))
+      
+      E(hashtags_from_user)$color <- case_when(
+        E(hashtags_from_user)$weight > mean(edges_hashtags_filtered$weight) ~ "azure3",
+        between(E(hashtags_from_user)$weight, median(edges_hashtags_filtered$weight),mean(edges_hashtags_filtered$weight)) ~ "azure2",
+        between(E(hashtags_from_user)$weight, b,median(edges_hashtags_filtered$weight)) ~ "azure1",
+        )
+      
+      E(hashtags_from_user)$label.color <- E(hashtags_from_user)$color
+    
+    plot(hashtags_from_user,
+         #vertex.label = NA,
+         vertex.label.cex=0.10, 
+         vertex.frame.color=NA,
+         edge.label=edges_hashtags_filtered$weight,
+         edge.label.cex=0.03,
+         edge.width=0.001,
+         edge.arrow.size=0.0001,
+         axes = TRUE,
+         xlim = c(-0.5,0.5),
+         ylim = c(-0.5,0.5)
+         )
+
+     title(
+       paste0(
+         nrow(edges_hashtags_filtered)," (",perc_filtered,"%)"," of ",nrow(edges_hashtags_df)," Edges with with singular weight < ",b," and sum_weight x <",a),cex.main=0.4, cex.sub=0.2)
+     
+     legend(x="bottomleft", rankto, cex=.20, ncol=1, title = "Top Hashtags", title.cex = 0.15, pch = 21,pt.lwd = 0.01, pt.bg = "orange")
+
+beep(5)
+```
+
+### 6 - Merge Hashtags/Mentions
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+
+load("edges_hashtags_df.Rda")
+load("edges_mentions_user_df.Rda")
+
+edges_merged_mentions_hash_df <- rbind(edges_hashtags_df,edges_mentions_user_df)
+
+save(edges_merged_mentions_hash_df, file="edges_merged_mentions_hash_df.Rda")
+```
+### 7 - Load Hashtags/Mentions
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+load("edges_hashtags_df.Rda")
+load("edges_mentions_user_df.Rda")
+load("edges_merged_mentions_hash_df.Rda")
+  
+```
+
+### 8 - Plot Hashtags/Mentions
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+t0 <- Sys.time()
+
+a_hash = 60
+b_hash = 15
+a_mentions = 20
+b_mentions = 5
+
+edges_merged_mentions_hash_filtered <- edges_merged_mentions_hash_df|>
+  filter(!(sum_weight<a_hash & edge_class == "hashtags"))|>
+  filter(!(weight<b_hash & edge_class == "hashtags"))|>
+  filter(!(sum_weight<a_mentions & edge_class == "mentions"))|>
+  filter(!(weight<b_mentions & edge_class == "mentions"))
+
+perc_filtered <- round(sum(edges_merged_mentions_hash_filtered$weight)/sum(edges_merged_mentions_hash_df$weight)*100,1)
+
+rankto_hash <- edges_merged_mentions_hash_filtered|>
+  filter(edge_class == "hashtags")|>
+  distinct(to)|>
+  head(to, n=30)|>
+  select(to)
+  
+rankto_mention <- edges_merged_mentions_hash_filtered|>
+  filter(edge_class == "mentions")|>
+  distinct(to)|>
+  head(to, n=30)|>
+  select(to)
+
+rankto <- rbind(rankto_hash,rankto_mention)
+rankto <- as.vector(rankto$to)
+
+# reorganization of edge table to ensure appearance important edges on the top
+edges_merged_mentions_hash_filtered <- edges_merged_mentions_hash_filtered|>
+  arrange(weight)|>
+  arrange(sum_weight)
+
+merged_mentions_hash_from_user <- graph.data.frame(edges_merged_mentions_hash_filtered,directed=FALSE)
+```
+
+```{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}
+
+tiff(paste0("Plot_merged_mentions_hash_from_user", format(Sys.time(), "%Y-%m-%d-%H-%M-%S"), "_sum_weight_",a_hash,"_",a_mentions,"_weight_",b_hash,"_",b_mentions,"_", perc_filtered,"pp",".tiff"), width = 4, height = 4, units = 'in', res = 2500)
+        
+      V(merged_mentions_hash_from_user)$color <-
+        ifelse(V(merged_mentions_hash_from_user)$name %in% rankto,"orange",
+        ifelse(V(merged_mentions_hash_from_user)$name %in% unique(edges_hashtags_df$to),"yellow",
+        ifelse(V(merged_mentions_hash_from_user)$name %in% unique(edges_hashtags_df$from),"deepskyblue",
+        ifelse(V(merged_mentions_hash_from_user)$name %in% unique(edges_mentions_user_df$to),"deepskyblue",
+        ifelse(V(merged_mentions_hash_from_user)$name %in% unique(edges_mentions_user_df$from),"deepskyblue", 
+               "purple")))))
+      
+      V(merged_mentions_hash_from_user)$size <- ifelse(V(merged_mentions_hash_from_user)$name %in% unique(edges_merged_mentions_hash_filtered$to), 0.2, 0.1)
+      
+      V(merged_mentions_hash_from_user)$label.cex <- ifelse(V(merged_mentions_hash_from_user)$name %in% rankto, 0.025, 0.025)
+      
+      V(merged_mentions_hash_from_user)$label <- ifelse(V(merged_mentions_hash_from_user)$name %in% rankto, V(merged_mentions_hash_from_user)$name, "")
+      
+      V(merged_mentions_hash_from_user)$label.degree <- rnorm(vcount(merged_mentions_hash_from_user), sd=1.6)
+
+      V(merged_mentions_hash_from_user)$label.dist <- abs(rnorm(vcount(merged_mentions_hash_from_user), mean =0,sd=0.3))
+
+      E(merged_mentions_hash_from_user)$color <- case_when(
+        E(merged_mentions_hash_from_user)$weight > mean(edges_merged_mentions_hash_filtered$weight) ~ "azure4",
+        between(E(merged_mentions_hash_from_user)$weight, median(edges_merged_mentions_hash_filtered$weight),mean(edges_merged_mentions_hash_filtered$weight)) ~ "azure3",
+        between(E(merged_mentions_hash_from_user)$weight, 0,median(edges_merged_mentions_hash_filtered$weight)) ~ "azure2",
+        )
+      
+      E(merged_mentions_hash_from_user)$label.color <-E(merged_mentions_hash_from_user)$color
+      
+    plot(merged_mentions_hash_from_user,
+         vertex.frame.color=NA,
+         edge.label=edges_merged_mentions_hash_filtered$weight,
+         edge.label.cex=0.03,
+         edge.width=0.001,
+         edge.arrow.size=0.0001,
+         axes = TRUE,
+         xlim = c(-0.7,0.7),
+         ylim = c(-0.7,0.7)
+         )
+
+     title(
+       paste0(
+         nrow(edges_merged_mentions_hash_filtered)," (",perc_filtered,"%)"," of ",nrow(edges_merged_mentions_hash_df)," Edges with with singular weight < ",b_hash,"/",b_mentions," and sum_weight x <",a_hash,"/", a_mentions),cex.main=0.3, cex.sub=0.2, cex.lab=0.2)
+
+     legend(x="bottomleft", rankto, cex=.15, ncol=1, title = "Top Hashtags/Mentions", title.cex = 0.15, pch = 21,pt.lwd = 0.01, pt.bg = "orange")
+beep(5)
+```
+
+
+
