@@ -1,0 +1,480 @@
+---
+title: "MBA Thesis in Technology Management  \n &nbsp;  \n Northern Institute of Technology Management  \n &nbsp;  \n Topic: Mapping the Field of Sustainable Finance based on Twitter data  \n &nbsp;  \n"
+subtitle: "Name: Jader Brenny Santana  \n Matr.-Nr:52512  \n &nbsp;  \n First examiner: Prof. Dr. -Ing. Christoph Ihl  \n TUHH Institute of Entrepreneurship  \n &nbsp;  \n Second examiner: Prof. Dr. Christian Lüthje  \n TUHH Institute of Innovation Marketing"
+output: 
+  word_document : 
+    reference_docx: "template.docx"
+date: "Date submitted: 30.03.2024"
+---
+
+\pagebreak
+
+# Executive Summary
+
+How people behave in social media and social networks can be understood as a real-life representation of social groupings related by interest or background. Sharing an idea, an opinion, or specific content with one particular group can have different effects than sharing with another group. Sharing your thoughts on the Twitter/X social network platform can also have different outcomes, depending on your levels of engagement with the platform, who the users that follow you are or who the users that you follow are. Although each social network platform has its proprietary algorithm and potentially prioritises the user's iteration maximisation over the best topic curation, the behaviour of individuals as a social group can be mapped by studying these structures using social network analysis.
+
+A powerful topic in everyone's discussions nowadays is Sustainable Finance. In what manner do essential players prioritise environmental, social and governance actions over old-school profit-driven investments? Topics such as decarbonisation, diversity and even artificial intelligence require multiple strategies to avoid benefiting some groups at the cost of harming others. Many individuals act as voices to these decision-makers headed to a sustainable finance society. Politicians such as Joe Biden and Donald Trump, organisations such as the World Bank and the European Union, and celebrities such as Elon Musk play a crucial role in sharing a specific topic on their social network profiles. They are essential to enriching discussion on the subject. Despite that, not only well-known individuals and organisations in the real world have a vital role in boosting discussions and spreading information to other individuals. In this research, we demonstrate how to map and identify these actors using the powerful tools of the open-source R programming language and the optimised igraph package to visualise network charts.
+
+The obtained dataset from Twitter/X provides data from 463 thousand users who tweeted around 19 million times, mentioning selected terms linked to sustainable finance from 2014 until 2023. This dataset, available with extensive categorisations and side information, such as the original user the thread was initiated, the users mentioned, and the hashtags in the discussion, is pre-processed to create additional datasets to list the relationship between users directly or the used hashtags. The framework of this study presents the mapping of the in_reply_to_user relationship. This first dataset, with over 500 thousand connections, originated from 19 million tweets (not all tweets are replies to each other). It presents the challenges of visualisation and how to overcome the default plotting of a network diagram, enabling insight to be gathered from the plotted chart. Although just a fraction of the further analysed mentions and hashtags dataset, we categorise the in_reply_to_user as a vast dataset requiring the proposed steps before a proper visualisation.
+
+Using the same framework, we further explore the 23 million connections dataset created by merging mentions and hashtags datasets. We extract the most influential users from a larger sample of data. Visualising a two-mode diagram enables the observation of users' associations based not only on their direct or indirect connection to another user but also on the bond of individuals and groups via hashtags.
+
+We conclude that mapping using the proposed steps and tools can highlight essential actors in a specific group who were not salient at first glance. In the same direction, we raise the discussion of the engagement of certain actors who would have expected to be positioned as top influential users on the field, such as the European Union Commission or COP26.
+
+Provided that additional analysis and research are applied, the framework can be used to map other fields on Twitter/X where datasets are available, possibly enhancing with time evolution, geographical segregation or other types of data categorisation to reduce factors that might alter the behaviour of users or the platform and hide the real impact of influential users.
+
+\pagebreak
+
+# List of Contents
+
+\pagebreak
+
+# Symbols and Abbreviations
+
+ESG ( Environmental, Social and Governance)
+
+EU (European Union)
+
+API (Application Programming Interface)
+
+JSON (JavaScript Object Notation)
+
+TIFF (Tag Image File Format)
+
+\pagebreak
+
+# List of Figures
+
+\pagebreak
+
+# List of Tables
+
+\pagebreak
+
+# 1. Introduction
+
+In the context of social networks, sustainability, finance and Data Science, Twitter plays a distinctive role in mapping the field of Sustainable Finance using its own generated data. Most of the leading Social Network players do not enable the acquisition of their data. For exceptions like Twitter, data access can be retrieved with limited units at each period. Generating meaningful insights from a large amount of data requires an objective query to produce a manageable database; otherwise, it does not enable a personal computer to process data due to a significant data source.
+
+That is why RStudio, a Data Science tool, plays an essential role in the different steps required to access the data from any database, including daily spreadsheets, complex data sources, and even complex web pages (Web-scraping). The additional possibility of access to a database is via APIs, where the access of data, although in some cases called public, is controlled by the source administrator. The data acquired by these query steps are a valuable source of information for different analyses at different points in time.
+
+The Twitter database provides information about each tweet, not only about the tweet content itself but also to whom it was addressed, whether it was a reply to someone else, the set of hashtags used, and numerous other data that can help us identify, in analysis with the selected database, valuable information about this user's relationship as social behaviour.
+
+This thesis aims to provide a methodology to visualise how individuals interact with each other, how they respond, or generate a response from other meaningful users. We use the Twitter database to clean and filter the necessary information, reducing its size and generating important additional information based on the entire collected database.
+
+<br>
+
+## 1.1 Problem statement
+
+In social relations, users interact with other users based on shared interests, sometimes clearly identifiable since they can belong to the same general area of interest and, in many cases, hidden motives. A user can often reply to another user with no apparent connection to the population they represent. A user can have no direct interaction with another user and not originally be referenced to the same field of interest but, anyhow, be related to the same users.
+
+The iterations with the complete dataset provided by Twitter in a query are extensive amounts of information, and dealing with this full table of information can be computationally inefficient. Processing this information by excluding and creating specific, meaningful data before enabling a visual representation of these groups is necessary to graphically represent these groups of individuals for subsequent insight acquisition about the reasons for the frequency of interaction of these users.
+
+<br>
+
+## 1.2 Structure of the thesis
+
+This thesis is structured as follows: Chapter 2 presents the background and relevant concepts encompassing social networks, sustainable finance and data handling techniques as it dives into the selected system of analysis, Twitter. The methodologies and implementations are presented in Chapter 3, while Chapter 4 introduces and evaluates the results obtained by this research. After that, this work is summed up in chapter 5. Eventually, the last chapter is dedicated to providing an outlook on further work that can be done for improvements in the future.
+
+\pagebreak
+
+# 2. Background and Relevant Concepts
+
+<br>
+
+## 2.1 Twitter as a Social Network
+
+Social Networks play a distinctive role in people's lives. Platforms such as Facebook, Instagram, Twitter/X, and LinkedIn connect users with shared interests on a specific topic. In January 2024, Facebook had more than 3 billion active users. Although Twitter/X is not among the ten most popular social networks worldwide, its data policy regarding the generated data by the 619 million active users is vital to performing a real-life sizeable social network analysis (Statista, 2024). In the technological era that we live in nowadays, studying Twitter is an essential tool for understanding how people keep existing connections or form new ones. (Gruzd, A. et al., 2011). According to its definition, the platform is "a service for friends, family and coworkers to communicate and stay connected through the exchange of quick, frequent messages" (Twitter, 2024). Initially, the service allowed the user to write short messages of up to 140 characters. In 2017, the permitted message size for a regular free user increased to 280 characters. Although users can nowadays share pictures and videos and direct messages to other users, tweeting a short message is still a feature that is very liked on the platform. Users are estimated to generate over half a billion daily tweets (Sayce, D. 2022). Scholars consider Twitter a big data source and one of the largest collections of human-generated data. Since the data is generated instantaneously, a significant advantage is the possibility of getting real-time insights (Pradyumm, M., 2018). Throughout this thesis, real-time insights are not explored. However, it explores the opportunities given by the given databases to understand the behaviour and connections of particular actors that might guide understanding the importance of a topic or a user.
+
+<br>
+
+## 2.2 Network Analysis
+
+A Social Network Analysis gives us the tools to statistically understand and quantify the trends of individual connection points. These connection points may be individual persons but can also be groups, organisations, nations, or anything else that defines a relationship. The study of social network theory is not a new field that originated with the rise of social media in the modern world. Mapping individuals to explain a social phenomenon has been dating for almost one century. A psychiatrist, Jacob Moreno, mapped an outstanding situation in a School of Girls in New York, USA. The girls, who surprisingly raised the rate of runaways by 30 times in a matter of weeks, were represented by Moreno in a graph based on their sentiments towards one another. Even the connected individuals, the runaway girls, may not have been conscious of their connections and shared interests at the time of their decision to run away (Borgatti, S. et al., 2009).
+
+![Figure 1. Moreno's network of runaways. Source: (Borgatti, S et al., 2009)](images/1932socialnetworkgraph.png){width="203"}
+
+An extensive list of attributes is found in a network graph. Although the parametrisation of the different representations can vary in different network models, the elements in the following table summarise the necessary attributes for this research comprehension:
+
++-------------+-----------------------------------------------------------------------------+
+| Element     | Description                                                                 |
++=============+=============================================================================+
+| Node        | -   most commonly presented as circles                                      |
+|             |                                                                             |
+|             | -   forms can vary (triangle, square, etc.)                                 |
++-------------+-----------------------------------------------------------------------------+
+| Edges       | lines connecting the nodes/vertex /                                         |
++-------------+-----------------------------------------------------------------------------+
+| Edge Arrow  | between the edge and the node                                               |
+|             |                                                                             |
+|             | decodes the direction of the represented action                             |
++-------------+-----------------------------------------------------------------------------+
+| Edge Weight | number of times the same occurrence from one node to another                |
++-------------+-----------------------------------------------------------------------------+
+| Node Weight | representativity of the node; the sum of all instances arriving in the node |
++-------------+-----------------------------------------------------------------------------+
+
+: Table 1: Set of Elements in Network Graph source (own development based on the content of (Hevey, D., 2018))
+
+<br>
+
+## 2.3 Sustainable Finance
+
+The European Union taxonomy for sustainable finance describes which parts of the economy can be marketed as sustainable. The regulation includes a list of activities and criteria that one might meet to be allowed to use the green label. (European Commission, 2024) The EU aims to eliminate net emissions by 2050. Therefore, massive investments in different sectors of the economy will be necessary to meet this ultimate target. The EU policymakers seek to attract investors willing to play by these rules, such as those fighting climate change and adapting to its impacts (Reuters, 2022). In a world where companies willing to have a high ESG rating are no longer the exception, the terminology can be used for self-promotion instead of adding value to society. Investment funds that set environmental, social and governance as their top company objectives amounted to 2.7 trillion USD in 2021. Although several studies disprove a general belief that highly sustainable companies outperform low sustainable companies in terms of profits, this can also suggest that investors are willing to receive less financial gains while positively impacting society (Bhagat, S., 2022). In addition, high ESG ratings are seen as a risk mitigation indicator of potential issues that could arise from factors that cannot be assessed through financial reports (Statista, 2022). A company with audited ESG ratings tends to look closely at its environmental strategy, reducing the risk of economic losses caused by environmental-related issues.
+
+\pagebreak
+
+## 2.4 Twitter Data Fundamentals
+
+Basic steps of Data Analysis are necessary to enable the extraction of meaningful data from large databases. Among these steps are Data Acquisition, Data Wrangling and Data Visualization. The first, Data Acquisition, determines how the data to be analysed will be retrieved. Data can be manually added into a spreadsheet, extracted from a website, connected to a specific database or a more sophisticated method. Requests through an application programming interface (API) are the platforms' most commonly available method. The programming language R is widely used to retrieve data by many of these methods (Ihl, C., 2021). Developers need different access levels to pull data through an API from Twitter/X. Although some access levels can cost a few thousand dollars a month, limited features of Twitter API access levels are available without a cost (X, 2024). Due to the limitations of a free user in retrieving data, the empirical retrieval from the Twitter/X servers used in the following chapters of this thesis is not part of the presented research, although the Methodologies Chapter 3.1 presents and clarifies the steps and the highlights of the Data Acquisition provided by the Institute of Entrepreneurship TUHH.
+
+In Chapter 3, Methodologies and Implementations, a handful of open-source codes integrated into packages are used to manipulate the data efficiently. We can simplify it to two different packages: Tidyverse and iGraph. The first one, Tidyverse, includes many other packages that are, in most cases, enough to manipulate the dataframe into the required data format that one might need to generate valuable insights (Tidyverse, 2024). The Core Tidyverse package also includes an essential package used for data visualisation. The ggplot2 is very useful for plotting charts. However, due to the complexity of the visualisation charts required to plot a network diagram first presented in Chapter 2.2, a specific package called igraph is used for the network analysis. Igraph can handle large graphs very well, and its functions specific to complex network diagrams are integrated as core functions and are described in the package documentation very well (Igraph, 2024).
+
+\pagebreak
+
+# 3 Methodologies and Implementations
+
+Data connections derived from an extensive database enable a network analysis to be simplified and represented using the Igraph package from R. The different efficient sets of functions described in the package literature are provided in abundance with different examples online, enabling the need to focus on data preparation rather than data visualisation. The many clarifications on GitHub offer a vast and quick way to understand the code being executed in R.
+
+The proposed method describes the data wrangling of the large dataset, which enables the clean-up of the code and processing on a regular personal computer. A representative sample from different data sources might contain data that leads to unnecessary computer processing, contributing to inefficiency and, in some cases, enabling it to be processed without computational limitations---in some specific cases, not being able to run at all. A widely used library in R, tidyverse, provides functions to generate low-cost processing databases pragmatically.
+
+A second step from data preparation is typically linked with the subsequent data visualisation step. Identifying how this data needs to be prepared depends on the visualisation framework. In this step, understanding the visualisation library requirement enables us to generate a database with the information required for the plotting.
+
+In the third step, the subsequent process of Data Visualization, we build compelling data graphics that can support answering the different questions regarding the iterations of the other actors.
+
+<br>
+
+## 3.1 Data Acquisition
+
+The dataset used in this research is derived from a search query using an API that Twitter enables access for users with a developer's account. Data can be retrieved free of charge upon registration requests in the specific part of the platform. However, the limitations imposed by the platform are identified as a blocker for the requisition of large datasets. Therefore, an already existing database, collected and stored by the Institute of Entrepreneurship of TUHH, has been used for the next steps of this academic research. The dataset used has a collection of tweets based on the following search terms:
+
+<br>
+
+| Search Terms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `(responsible OR social OR sustainable OR sustainability OR impact OR environmental OR green OR climate OR esg OR sdgs OR taxonomy OR eutaxonomy) (investment OR investing OR finance OR banking)) OR (responsiblefinance OR socialfinance OR sustainablefinance OR impactfinance OR environmentalfinance OR greenfinance OR climatefinance OR responsiblebanking OR socialbanking OR sustainablebanking OR impactbanking OR environmentalbanking OR greenbanking OR climatebanking OR responsibleinvesting OR socialinvesting OR sustainableinvesting OR impactinvesting OR environmentalinvesting OR greeninvesting OR climateinvesting OR responsibleinvestment OR socialinvestment OR sustainableinvestment OR impactinvestment OR environmentalinvestment OR greeninvestment OR climateinvestment)` |
+
+: Table 2: Terms used to generate a collection of tweets (StartUP Engineer.IO, 2023)
+
+<br>
+
+The complete Data Acquisition code on Social Finance, described in *twitter_social_finance.R* generated the dataset restricting the dates 01st January 2014 until 12th March 2023 (StartUP Engineer.IO, 2023). This query has generated a database of almost 18,5 million tweets, each with 57 attributes. Among them, we have the fields with the information *author of the tweet*, *tweet text*, *to whom this tweet has been replied to* (in case it was a reply). Although initially provided in JSON format by the Twitter Developer API, the entire dataset was available in \**.Rda* format, a compressed data format native from R. This same data compressing method has been used throughout this research along the different steps to avoid running the data preparation at every attempt of a new solution or in case RStudio suddenly malfunctions.
+
+![Figure 2: Twitter data in \*.Rda format provided by Institute of Entrepreneurship TUHH (StartUP Engineer.IO, 2023)](images/Screenshot%202023-12-04%20162315.png){width="470"}
+
+<br>
+
+## 3.2 Data Wrangling
+
+This vital step, data clean-up and preparation, enables us to work with a focus on the information that is most important for exploratory analysis. It is crucial to perform this step before modelling the data visualisation. All functions used belong to the Tidyverse library presented in the previous chapter.
+
+<br>
+
+### 3.2.1 Step A: Cleaning of the Data Content
+
+The set of 6 database files described in the previous section would naturally have to be merged to create a single data source. However, due to their size and the considerable amount of time it takes to load each of them (in larger files, more than a couple of hours), the content of these split datasets had to be previously assessed to identify the unnecessary data to be excluded and enable the complete set of the data to be processed.
+
+|                                                               |
+|---------------------------------------------------------------|
+| ![](images/Screenshot%202023-12-05%20145916.png){width="426"} |
+
+: Table 3: All 52 attributes provided by Twitter in the database for each tweet (fields extracted from the data source)
+
+After analysing the data, information on 37 fields from our baseline can be eliminated. The same step was taken for each of the six files, and a subsequent merge of the reduced databases enabled the single merged file to be operational on a personal computer running R.
+
+![Figure 3: Clean-up of the baseline data to the reduced dataset and merge to a single database](images/Screenshot%202023-12-05%20155012.png){width="376"}
+
+<br>
+
+### 3.2.2 Step B1: Preparation of the Data
+
+After enabling the data to be processed more efficiently with the *Reduction of the original datasets in R*, available in Appendix A, we advance to the following step that the data visualisation requires: the representation of a set of Edges. - See Network Analysis attributes in the previous chapter.- This information is about two nodes that are connected. In this next step, we prepare the data as Directional, One Mode, and *Weighted*. *Directional*, to give us information about who is connected to whom based on the action of one of them. *One mode* describes that the two actors connected are the same class and *Weighted* due to the need to represent the strength of the connection. For further analysis, we have selected to visualise the network of users' connections based on the replies the user has received from other users. In other words, we want to know who replied to whom and at which frequency.
+
+![Figure 4: Screenshot from Twitter - user JohnTizard replied to JohnAdamsEbble on the 13th of March, 2016 (X, 2024)](images/Screenshot%202023-12-05%20172121.png){width="473"}
+
+With the new baseline tweets dataframe, edges_in_reply_to_userdf, our objective is to identify a directional, one-mode, and weighted edge list.
+
+The example below shows who replied to whom (from, to) and counts the number of times this occurs in our data set. The fourth column, sum_weight, reveals how many connections the replied user has. With this last information, we can rank the users by who replied most often to any user in the dataset.
+
+![Figure 5: Edge List who replied most often to which user (own source)](images/image-159359839.png){width="308"}
+
+A second type of network connection can be represented by different classes of nodes. On X/Twitter, users use hashtags very often in their posts. A Twitter hashtag is written after using the \# symbol with one or more words written without a space. Using them in a post allows users to relate to other posts using the same hashtag quickly. The use is prevalent in trending topics (X, 2024). A user and a hashtag are two different classes for network analysis. However, their relationship can be represented in the same way as a ONE MODE connection. The TWO MODE edge list is generated by the user of the hashtag and the hashtag itself.
+
+|     |
+|-----|
+|     |
+
+: Table 4: Edge connections list - observations (own source)
+
+From 19,5 million tweets of the raw dataset, about 9,4 million tweets (column (3)) hashtags were used. As it is usual to use multiple hashtags in a single post, column (4) elucidates the total amount of hashtags in our full sample, in this case, 31,2 million, when we "unnest" all tweets from column (3) with multiple hashtags. Finally, column (5) denotes the amount of distinct instances. In cases such as the example in Figure 6 below where user "Sudscor" uses the hashtag "finance" two times, we find only line 231705 with data from: Sudscor *to*: finance Y weight: 2. Additionally, we add an extra column *sum_weight* with the information of how many times the argument, denoted in the column *to,* appears in the sample (328199 times).
+
+![Figure 6: Weighted Edge List from User\<-\> hashtag (own source)](images/Screenshot%202024-03-22%20181955.png){width="299"}
+
+Similar to the hashtag edge list, the *in_reply_to_user edge* list has the same attributes, with the single distinction that has both nodes classes as users in column (1), *from*, and column (2) *to*. In Figure 7 below, the user elonmusk(to) was replied to 5934 times in our sample of 19,5 million tweets. Finally, user lufaste(from), tweeted user elonmusk(to) 383 times.
+
+![Figure:7 Weighted Edge List from User\<-\> hashtag (own source)](images/Screenshot%202024-03-23%20095742.png){width="298"}
+
+\pagebreak
+
+## 3.3 Data Visualization
+
+<br>
+
+### 3.3.1 Step B2: Plotting the Network Graph using the igraph standard function
+
+Plotting a network using the igraph package enables network visualisation with rich details. However, the default plotting parameters are given for a small network with limited detail. A random edge dataframe, who_uni_df, created according to Appendix B Step 0.1, Figure 8 below, has specific people (column *from*) and universities (column *to*) these persons have studied and worked.
+
+![Figure 8: Dataframe of a random edge list with Persons\<-\> Universities they are connected with (own source)](images/table_example_edges.png){width="208"}
+
+Only one function of the igraph package is necessary to enable the plotting of the edge list. The function *graph_from_data_frame()* creates igraph graphs from a data frame (Igraph, 2024). The second function necessary for plotting is plot() from Base R. Base R contains all essential functions for the execution of an extensive number of tasks and operations, which one can primarily perform with R (Danci, M. (2020). This function plots the generated object (df_graph) created by the previous igraph function using the user-defined who_uni_df data frame.
+
+|                                                                                                                                          |
+|------------------------------------------------------------------------------------------------------------------------------------------|
+| `{r eval=FALSE, echo=TRUE, message=FALSE, warning=FALSE}   df_graph <- graph_from_data_frame(who_uni_df)                 plot(df_graph)` |
+
+: Table 5: Source Code Appendix B - Step 0.2 (own source)
+
+![Figure 9: Plotted igraph graph from Figure 8 Edge List (own source)](images/chart_example_edges.png){width="341"}
+
+The plotted igraph graph in Figure 9 is already a meaningful chart. It can give insights into which Universities are more often connected to the different academic individuals listed on the left side column (*from*) of its respective edge list. Despite that, if an extensive list of edges is plotted with the same function without altering or including other arguments to enhance the differentiation of the edges and nodes distribution, the insights one can get from a chart are not as trivial as in Figure 9. The significant edge list number one in Table 4, with 563 thousand edges, is the first plotting we see below, in Table 6. The default values, the most common values defined by the function creator, plot an incomprehensible network chart. By adding and alternating parameters to the plot() function, we start testing the plotting overlaps and identifying additional inputs needed, resulting in a more acceptable output.
+
++--------------------------------------------------+----------------------------------------------------+---------------------------------------------------+
+| **1: Raw Plotting**                              | **2: Label Size reduction**                        | **3: Label disabling**                            |
+|                                                  |                                                    |                                                   |
+|                                                  | vertex.label.cex = 0.05                            | vertex.label = NA                                 |
++--------------------------------------------------+----------------------------------------------------+---------------------------------------------------+
+| ![](images/base.png){width="137"}                | ![](images/base_vertex.label.cex.png){width="134"} | ![](images/base_vertex.label_NA.png){width="133"} |
++--------------------------------------------------+----------------------------------------------------+---------------------------------------------------+
+| **4: Node reduction**                            | 5: Arrow reduction                                 | 6: Edge reduction                                 |
+|                                                  |                                                    |                                                   |
+| vertex.size = 0.5                                | edge.arrow.size=0.1                                | edge.width=0.1                                    |
++--------------------------------------------------+----------------------------------------------------+---------------------------------------------------+
+| ![](images/base_node_reduction.png){width="142"} | ![](images/base_arrow.png){width="125"}            | ![](images/base_edge.png){width="129"}            |
++--------------------------------------------------+----------------------------------------------------+---------------------------------------------------+
+
+: Table 6: Raw Plotting v. Different arguments parametrisation (own source)
+
+Although specifying values to the specific input argument of the function enables visualising the dataset plotting with more details, some arguments, such as 5 and 6 of Table 6, do not necessarily produce considerable improvement to facilitate taking insights out from the chart. Therefore, further development on the plotting is required to enable large datasets network visualisation. In this step, we have demonstrated the challenge of plotting 500 thousand edges network graphs. The plotting of a 40 times bigger dataset is understood to be proportionally challenging as the presented one. That being the case, the aim is to improve the characteristics of a large dataset to enable the detailed analysis of not only one specific graph but also a combination of different network charts that might explain gaps in the charts alone. The following steps enable our gap analysis:
+
+(1) identifying and excluding the less representative part of the dataset
+
+(2) identifying and highlighting the most meaningful data
+
+(3) merging the different graphs
+
+### 3.3.2 Step B3.1: Identifying and excluding non-important parts of the dataset
+
+On account of the high sample amount derived from step B2, we select the usage of the base R functions to reduce the dataset by filtering out the information understood as less representative based on our problem statement. Which users play a significant role in the dataset being analysed?
+
+For starters, we can test the plottings without the edges with shallow values on column weight. It is not insightful to see any weak connection without differentiating it from the strong connection. We can use the same principle for the sum_weight connections, which filters out the users who were not replied to very often. The subsequent step enables us to reduce the number of edges and nodes using the parameters weight and sum_weight. Adding two variables, "a" and "b", to filter the original edge list on the code in Appendix B - step B2.3, we produce an edge list of 23 thousand lines of edges by selecting only connections with two or more occurrences and as well keeping only edges from users in a total of 10 or more times. Figure 11 shows the same process with a weight greater than ten and sum_weight greater than one hundred. Four different groups of nodes, which can be identified as communities, are manually marked in red and can be visualised in the chart. Social network communities might be a real-life representation of social groupings related by interest or background (Girvan, M., 2002).
+
+|                                                                                        |                                                                                       |
+|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| ![Figure 10: 15% of in_reply_to tweets (own source)](images/23kedges.png){width="267"} | ![Figure 11: 4% of in_reply_to tweets (own source)](images/899edges.png){width="252"} |
+
+### 3.3.3 Step B3.2: Identifying and highlighting the most meaningful data
+
+Highlighting specific nodes can enhance the visualisation of the filtered dataset in Figure 11. With the R Script B3.2 of Appendix B, we first define the nodes to be highlighted. The arbitrary definition is five connections in the filtered dataset in the column to. For this selection, we increase the size of the nodes, colour them orange instead of blue, and enable the display of their label.
+
+![Figure 12: 4% of in_reply_to tweets +Label+Colour (own source)](images/899_names_2.png){width="427"}
+
+The same plotting, adding new attributes for visualisation, is performed on larger datasets from Table 4. Figure 13 is generated from 225307 User\<-\>Mentions_to_user edge list connections. Although only roughly 2% of the edge list, the plotting considering the stronger connections represents 21,7% of the tweets with the mentions of other users.
+
+![Figure 13: User\<-\>Mentions_User zoomed in the plot (own source)](images/mentions_zoom.png)
+
+The two-mode edge list, with the connections of hashtags users have used in the original dataset, is plotted in Figure 14. The graph is plotted with almost 40% of the total hashtags of the dataset, prioritising strong over weak connections.
+
+![Figure 14: User\<-\>Hashtags zoomed in the plot (own source)](images/hashtags_zoomed.png)
+
+### 3.3.3 Step 3.3: Merging different graphs
+
+The merge between the one-mode User\<-\>Mentions_to_User and the two-mode User\<-\>Hashtag enables the analysis of the relationship not only User to User but also User to Hashtags. Figure 15 presents the overall connection with the same plotting sample and highlighted Top Hashtags and Top Users. Appendix D presents the same R script with slightly different parametrisation of arguments and exports it in a high-quality image file in \*.tiff format to enable the plotting. A TIFF is commonly used by graphic designers and photographers for its flexibility, compatibility and high quality (Adobe, 2024). By generating these plots in this format, evaluating the highlighted actors' relations is possible.
+
+![Figure 15: Merged Hashtags/Mentions zoomed in Plot (own source)](images/15_mentions_hash_zoom.png)
+
+The representation of the graph in Figure 15, as a merge of mentions and hashtags, is rich in details but limits the understanding of the role of the actors without analysis of the high-quality image file. The labels from the highlighted nodes must have their size reduced to mitigate the obstruction of other details necessary for proper visualisation of the graph. Nevertheless, the zoom function of any standard picture visualisation software enables the analysis. If a plot with a higher area quality is necessary, the arguments xlim and ylim used in Appendix D generate an additional TIFF file with the pre-defined plotted area.
+
+![Figure 16: Dense area of merged Hashtags/Mentions (own source)](images/16_zoom_hm.png)
+
+\pagebreak
+
+# 4 Results and Evaluation
+
+## 4.1 Extended Data Visualisation Representation
+
+Using both strategies for detail analysis described in step 3.3, we analyse the actors in Figure 15 as groups.
+
+![Figure 17: Groups of Hashtags/Mentions (own source)](images/17Hmid.png)
+
+We split the top 30 hashtags and 23 of the top 30 mentions into 10 groups plotted by igraph and visually distant from each other. The other 7 users have been kept separately, seeing their isolation from one another.
+
+The 30 users have been identified in 4 categories: Financial Influencer, International Organisation, Media & News Company, and Politician.
+
+|                                     |
+|-------------------------------------|
+| ![](images/table6.png){width="284"} |
+
+: Table 7: Categorisation Mention Users (Own source)
+
+From our defined groups, we extract the following observations:
+
+1.  Groups A, B, and C are hashtags used frequently together and by similar user profiles. They are present in a high-density area of nodes, defining a nucleus of the graph with the majority coloured in yellow.
+
+2.  Groups D and E are not in the chart's high-density area but are also not distant. Although each creates a concentration of mentions and hashtags in a separate location, a high concentration of dark grey lines (identifying a strong connection weight) is visible in the direction of the previously defined nucleus.
+
+3.  Groups D and E also have dark grey edges between each other, describing a strong connection between them.
+
+4.  Although Group F is described as a Media & News Company group, it has 3 different accounts only from Yahoo. These 3 accounts are on the opposite side of the high-concentration hashtags, and no top frequent hashtags are nearby.
+
+5.  Group G is a group with 3 Financial Influencers. This group has a concentration of user mentions but does not have any top hashtags in its area, similar to F. Their stronger connections towards the hashtags' high-density zone are in its bottom, where group C (the cryptocurrency group) is located.
+
+6.  Group H has 3 politicians from India, and there are no strong connections with other groups.
+
+7.  Group J, the group with the profiles of the current and former presidents of the United States, is surprisingly far away from the high density of hashtags.
+
+8.  Similar to Group J, groups K, L, M, N, and O are groups in which different heads of state are the concentrators of connections.
+
+9.  Group P, with the United Nations profile, is unexpectedly far away from the high-density area. Although it is the fourth most mentioned user in the dataset, its hashtag relations are not strong.
+
+10. Group Q, with BlackRock, an essential player in the investing sector, is not distant from the high-density area and also plays the role of a connector between the regions of the groups J, K, L, M, N, O, and P.
+
+11. Group R, with ElonMusk, was categorised as a Politician due to the political influence and power of the profile's owner, Elon Musk, and is distant from the high-density area.
+
+12. Group S is a mix of hashtags and mentions in the same area. The mentioned users are either International Organisations or Media & News Company. This group has a high concentration of top users and hashtags in a high-density area.
+
+\pagebreak
+
+## 4.2 Evaluation
+
+Based on the observations in the previous chapter, we highlight the significance of group S. Although not the central part of the high-density area, the group mixes the most influential organisations in the world, such as the European Union Commission, World Bank and dedicated United Nations profiles engaged in promoting the values of sustainable finance initiatives. These international organisations, together with the respected news companies Financial Times and The Guardian, are bound in a very influential group in the field of sustainable finance. The strong connection with Group D from Forbes, an important Media & News company; Group E from the World Economic Forum organisation; Q from the influential investment group BlackRock; and finally, groups A, B and C consolidating the hashtags that bound the Group together, form the community α (Alpha).
+
+Group F does not play an important role in the field of sustainable finance. The users who mention either of Yahoo's accounts tend to have powerful connections among their peers. Still, they do not use the most frequent hashtags or mention the respected organisation's community α(Alpha). Therefore, we assign a specific community for this group, Community ß(Beta).
+
+Even though group G has only 3 users not representing a solid international organisation, an established media & news company, or influential politicians, these users are far away from the top discussions around most of the top hashtags and users mention. The profiles from these users on Twitter/X do not disprove it. Their posts are very often linked to promoting cryptocurrency. A topic which, even though understood by many as financial innovation promoting sustainability, is not part of the ESG agenda. Therefore, they are not part of the main discussions of the actors in Community α (Alpha). For this group, we assign Community Y(Gamma).
+
+Granted that group H has its top users as profiles from the Prime Minister of India and his Minister of Finance, the distance and isolation of the group are not unforeseen. Therefore, it is represented in Figure 18 as Community D(Delta)
+
+Eventually, the groups K, J, L, R, N, and O with Elon Musk and the politicians Joe Biden, Donald Trump, Justin Trudeau, Boris Johnson and Muhammadu Buhari with the surprisingly distant United Nations group P, are assigned the last community called E(Epsilon).
+
+![Figure 18: Communities Hashtags/Mentions (own source)](images/18Hmid.png)
+
+\pagebreak
+
+# 5 Conclusion and Outlook
+
+As outlined in the introduction, this research aims to (a) present a framework steps for preparing and visualising Twitter data and (b) present meaningful insights about the field of sustainable finance based on the information presented on the data visualisation by identifying communities, true authorities on the topic, and potential false authorities based on its enormous influence on the network users as a whole.
+
+Overall, our review has shown that in data work methodologies, previous to the data preparation, data acquisition is a challenging step, especially when dealing with a large database. The research database reconstruction shows that reprocessing the stored data can require a considerable understanding of the interpretation of the data to avoid unnecessary reprocessing of the original database. Data visualisation using the iGraph package has proven to be a powerful tool that can be used to customise charts according to visualisation needs.
+
+The R scripts in Appendix A, B, C, and D have also proven the broad range of possibilities for generating customised graphs. Although understanding the coding requires familiarising yourself with the igraph functions available in the igraph package help section, a vast amount of materials and examples available online enable the reader to quickly research any hesitation regarding the outcome of each line of coding.
+
+Despite providing a framework to obtain insights from the raw data obtained from Twitter/X API and fill the gaps on the one-mode network visualisation of *users to users* with the two-mode *users to hashtags*, the initial database is understood as a limitation for the analysis, since the search terms presented on Table 2 are already part of the first filter of acquisition of the data and are an important part of the search terms on hashtags.
+
+Another limitation of this thesis is that it does not explore other visualisation packages, especially those with more minor parametrisation needs and automatic community generation. Neither explores or compares specific software available in the market, such as Cytoscape, NodeXL and Netminer. Resting the primary intention of this research, the examination of the objective understanding and fundamental architecture of igraph and R.
+
+A final constraint of the study is reproducing the presented analysis for further fields rather than Sustainable Finance. Due to the current limitations aiming at the monetisation of data acquisition imposed by the source platform of this research, Twitter/X, the generation of further databases on a particular field might prove costly.
+
+A critical success trigger is further development of the appended R scripts using functions and general naming for the parameters, which will increase the possibility of using this framework for social network analysis from databases generated from different search queries rather than the one presented in Table 2.
+
+Moreover, processing the computationally expensive R scripts for handling the raw data preparation in Figure 2 requires a more powerful machine running R Studio than the one used for this study. An alternative could be migrating to one of the many available cloud services already integrating the RStudio environment.
+
+Lastly, further development on this framework's user interface is needed to ensure the resulting graphs can be used as an insight-gathering or decision-making tool. The different dynamic and interactive functions for chart plotting, also available in R, can further support reducing the gap between R's flexibility and the already available interactivity features of specific network analysis software mentioned previously.
+
+\pagebreak
+
+# IV. Bibliography
+
+Statista (2017) *Most popular social networks worldwide as of January 2024, ranked by number of monthly active users* Retrieved from: <https://www.statista.com/statistics/272014/global-social-networks-ranked-by-number-of-users/>
+
+Benabdelkrim, M & Levallois, & Savinien, J & Robardet, C (2020) *Opening Fields: A Methodological Contribution to the Identification of Heterogeneous Actors in Unbounded Relational Orders* Retrieved from: <https://www.cairn.info/revue-management-2020-1-page-4.htm>
+
+Menichinelli, M. (2016). *Mapping the structure of the global maker laboratories community through Twitter connections.* In C. Levallois, M. Marchand, T. Mata, & A. Panisson (Eds.), Twitter for Research Handbook 2015 -- 2016 (pp. 47--62). Lyon: EMLYON Press. Retrieved from: <http://dx.doi.org/10.5281/zenodo.44882>
+
+Gruzd, A., Wellman, B., & Takhteyev, Y. (2011). *Imagining Twitter as an Imagined Community. American Behavioral Scientist*, 55(10), 1294--1318. Retrieved from: <https://journals.sagepub.com/doi/epub/10.1177/0002764211409378>
+
+Hannigan, T. (2021) *Research Policy* Retrieved from: <https://doi.org/10.1016/j.respol.2021.104315>
+
+Twitter (2024) *FAQ Help Center Retrieved* from: <https://help.twitter.com/en/resources/new-user-faq>
+
+Sayce, D. (2022) *Tweets Day* Retrieved from: <https://www.dsayce.com/social-media/tweets-day/>
+
+Pradyumn, M. & Kapoor, A. & Tabrizi N., (2018) *Big Data Analytics on Twitter* Retrieved from: <https://link.springer.com/chapter/10.1007/978-3-319-94301-5_26>
+
+Ihl, C. (2021) *Data Science Fundamentals* Retrieved from: <https://www.startupengineer.io/_repos/dat_sci_1/03_dat_acq/>
+
+StartUP Engineer.IO, (2023) Twitter Social Finance Retrieved from: <https://www.dropbox.com/sh/m2bhrsz9usf6r1z/AADZNwxQ--DyDEbyJlvzpxKpa?dl=0>
+
+OGL, (2016) Social Network Analysis How to Guide Retrieved from: <https://assets.publishing.service.gov.uk/media/5a819b0640f0b62305b8fdb6/socnet_howto.pdf>
+
+VisibleNetworkLabs (2023) *Social Network Analysis 101: Ultimate Guide* Retrieved from: <https://visiblenetworklabs.com/guides/social-network-analysis-101/>
+
+Telatnik, M. (2022) Social Network Analysis: How to Get Started Retrieved from: <https://builtin.com/data-science/social-network-analysis>
+
+Hannigan, T / Casanovas, G. (2020) New Structuralism and Field Emergence: The CO-Constitution of Meanings and Actors in the Early Moments of Social Impact Investing Retrieved from: <https://www.emerald.com/insight/content/doi/10.1108/S0733-558X20200000068008/full/pdf?title=new-structuralism-and-field-emergence-the-co-constitution-of-meanings-and-actors-in-the-early-moments-of-social-impact-investing>
+
+Powell, W. et al. (2021) Institutional analysis in a digital era: Mechanisms and methods to understand emerging fields Retrieved from: <https://www.elgaronline.com/downloadpdf/edcollchap/edcoll/9781784716868/9781784716868.00016.pdf>
+
+Borgatti, S. & Mehra, A. & Brass, D & Labianca, G. (2009) Network Analysis in Social Sciences Retrieved from: <https://www.researchgate.net/profile/Stephen-Borgatti/publication/24004962_Network_Analysis_in_the_Social_Sciences/links/09e4150b425f5a929a000000/Network-Analysis-in-the-Social-Sciences.pdf?_tp=eyJjb250ZXh0Ijp7ImZpcnN0UGFnZSI6InB1YmxpY2F0aW9uIiwicGFnZSI6InB1YmxpY2F0aW9uIn19>
+
+Bhagat, S. (2022) An inconvenient truth about ESG investing Retrieved from: <https://hbr.org/2022/03/an-inconvenient-truth-about-esg-investing>
+
+Statista, (2024) ESG and Impact Investing Retrieved from: <https://www.statista.com/topics/7463/esg-and-impact-investing/#topicOverview>
+
+Abnett, K. & Simon Jessop (2022) What is EU's Sustainable Finance Taxonomy? Retrieved from: <https://www.reuters.com/business/sustainable-business/what-is-eus-sustainable-finance-taxonomy-2022-02-03/>
+
+Tidyverse (2024) *Tidyverse packages* Retrieved from: <https://www.tidyverse.org/packages/>
+
+Igraph (2024) *Package "igraph"* Retrieved from: <https://igraph.org/r/pdf/latest/igraph.pdf>
+
+Hevey, D., (2018) Network Analysis: a brief overview and tutorial Retrieved from\_
+
+Ognyanova, K., (2023) Network visualisation with R - Rutgers University Retrieved from: <https://www.researchgate.net/publication/335679918_Network_visualization_with_R>
+
+Danci, M., (2020) Programming with R Pluralsight Retrieved from: <https://app.pluralsight.com/library/courses/programming-with-r/>
+
+Girvan, M., (2002) *Community structure in social and biological networks* Retrieved from: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC122977/>
+
+Adobe (2024) *TIFF files* Retrieved from: <https://www.adobe.com/creativecloud/file-types/image/raster/tiff-file.html>
+
+\pagebreak
+
+# V. Appendix
+
+## Appendix A - Reduction of the original datasets in R
+
+\pagebreak
+
+## Appendix B - Calculation and Visualisation of Edges IN_REPLY_TO
+
+\pagebreak
+
+## Appendix C - Calculation and Visualisation of Edges HASHTAGS
+
+\pagebreak
+
+# Statement of Honour
+
+I hereby confirm that my thesis entitled
+
+***Mapping the Field of Sustainable Finance based on Twitter data***
+
+is the result of my own work. I did not receive any help or support from commercial consultants. All sources and materials applied are listed and specified in this thesis.
+
+Furthermore, I confirm that this thesis has not yet been submitted as part of another examination process, neither in identical nor similar form.
+
+<br>
+
+<br>
+
+<br>
+
+<br>
+
+<br>
+
+<br>
+
+\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+Jader Brenny Santana
+
+Date: 30.03.2024
